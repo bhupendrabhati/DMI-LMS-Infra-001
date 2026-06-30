@@ -1,0 +1,38 @@
+# Dev Environment Terraform Variables
+# Copy this file to terraform.tfvars and update with your values
+
+# AWS Configuration
+region      = "eu-north-1"
+environment = "dev"
+project     = "dmi-lms"
+
+# SSH Key Pair (must exist in eu-north-1)
+key_name = "dmi-lms-dev-key"
+
+# Network Configuration
+vpc_cidr         = "10.0.0.0/16"
+subnet_cidr      = "10.0.1.0/24"
+availability_zone = "eu-north-1a"
+
+# EC2 Configuration
+instance_type    = "t4g.small"
+root_volume_size = 20
+
+# Database Configuration
+db_engine_version      = "8.0.mysql_aurora.3.05.2"
+db_min_capacity        = 0.5
+db_max_capacity        = 2.0
+db_backup_retention    = 7
+enable_deletion_protection = false
+
+# Security Configuration
+allowed_ssh_cidrs  = ["0.0.0.0/0"]  # Restrict to your IP in dev/production
+allowed_http_cidrs = ["0.0.0.0/0"]
+
+# Moodle Configuration
+moodle_branch   = "MOODLE_502_STABLE"
+moodle_directory = "dmi-lms"
+
+# Monitoring Configuration
+cloudwatch_alarm_cpu_threshold = 80
+sns_topic_arn                  = ""  # Optional: arn:aws:sns:eu-north-1:123456789012:dmi-lms-alerts
