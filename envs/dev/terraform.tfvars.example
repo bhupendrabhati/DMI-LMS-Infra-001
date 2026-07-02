@@ -9,10 +9,15 @@ project     = "dmi-lms"
 # SSH Key Pair (must exist in eu-north-1)
 key_name = "dmi-lms-dev-key"
 
+# Path to your SSH private key file
+private_key_path = "~/.ssh/dmi-lms-dev-key.pem"
+
 # Network Configuration
-vpc_cidr         = "10.0.0.0/16"
-subnet_cidr      = "10.0.1.0/24"
-availability_zone = "eu-north-1a"
+vpc_cidr                  = "10.0.0.0/16"
+subnet_cidr               = "10.0.1.0/24"
+private_subnet_cidr       = "10.0.2.0/24"
+availability_zone         = "eu-north-1a"
+secondary_availability_zone = "eu-north-1b"
 
 # EC2 Configuration
 instance_type    = "t4g.small"
@@ -24,6 +29,10 @@ db_min_capacity        = 0.5
 db_max_capacity        = 2.0
 db_backup_retention    = 7
 enable_deletion_protection = false
+db_master_username     = "dmi_admin"
+
+# Admin Configuration
+admin_email = "admin@dmi.example.com"
 
 # Security Configuration
 allowed_ssh_cidrs  = ["0.0.0.0/0"]  # Restrict to your IP in dev/production

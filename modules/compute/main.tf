@@ -2,11 +2,11 @@
 
 locals {
   instance_name = "${var.name_prefix}-ec2"
-  
+
   # Get the latest Ubuntu 22.04 ARM64 AMI
-  ami_owner = "099720109477"  # Canonical
+  ami_owner = "099720109477" # Canonical
   ami_filters = {
-    name   = "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-arm64-server-*"
+    name                = "ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-arm64-server-*"
     virtualization-type = "hvm"
     root-device-type    = "ebs"
   }
@@ -38,18 +38,6 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# Read user data script
-data "template_file" "user_data" {
-  template = file("${path.module}/user-data.sh")
-
-  vars = {
-    moodle_branch   = var.moodle_branch
-    moodle_directory = var.moodle_directory
-    db_secret_arn   = var.db_secret_arn
-    region          = "eu-north-1"
-  }
-}
-
 # EC2 Instance
 resource "aws_instance" "main" {
   ami                    = data.aws_ami.ubuntu.id
@@ -59,13 +47,34 @@ resource "aws_instance" "main" {
   vpc_security_group_ids = [var.security_group_id]
   iam_instance_profile   = var.iam_instance_profile
 
+  # associate_public_ip_address = false because we use a static Elastic IP (EIP) below.
+  # Setting this to false avoids double-billing for a public IP
+  # while the EIP is being associated.
+  associate_public_ip_address = false
+
   root_block_device {
     volume_size = var.root_volume_size
     volume_type = "gp3"
     encrypted   = true
   }
 
-  user_data = data.template_file.user_data.rendered
+  user_data = templatefile("${path.module}/user-data.sh", {
+    moodle_branch    = var.moodle_branch
+    moodle_directory = var.moodle_directory
+    data_directory   = "dmi_lms_data"
+    db_secret_arn    = var.db_secret_arn
+    region           = var.aws_region
+    db_endpoint      = var.db_endpoint
+    db_port          = var.db_port
+    # Uppercase aliases for bash variable references in the template
+    MOODLE_BRANCH    = var.moodle_branch
+    MOODLE_DIRECTORY = var.moodle_directory
+    DATA_DIRECTORY   = "dmi_lms_data"
+    DB_SECRET_ARN    = var.db_secret_arn
+    REGION           = var.aws_region
+    DB_ENDPOINT      = var.db_endpoint
+    DB_PORT          = var.db_port
+  })
 
   metadata_options {
     http_endpoint               = "enabled"
@@ -77,6 +86,10 @@ resource "aws_instance" "main" {
     Name = local.instance_name
   })
 
+  # Redeploy path: To trigger user-data.sh re-execution,
+  # either taint the instance (terraform taint module.compute.aws_instance.main)
+  # or change a variable that forces recreation. The ignore_changes below prevents
+  # AMI drift and user_data changes from triggering updates automatically.
   lifecycle {
     ignore_changes = [
       user_data,

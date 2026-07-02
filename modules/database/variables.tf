@@ -90,6 +90,46 @@ variable "enable_deletion_protection" {
   default     = false
 }
 
+variable "master_username" {
+  description = "Master username for the Aurora cluster"
+  type        = string
+  default     = "dmi_admin"
+
+  validation {
+    condition     = length(var.master_username) > 0
+    error_message = "Master username is required."
+  }
+}
+
+variable "database_name" {
+  description = "Name of the initial database to create"
+  type        = string
+  default     = "moodle"
+
+  validation {
+    condition     = length(var.database_name) > 0
+    error_message = "Database name is required."
+  }
+}
+
+variable "skip_final_snapshot" {
+  description = "Skip final snapshot when destroying the cluster"
+  type        = bool
+  default     = true
+}
+
+variable "apply_immediately" {
+  description = "Apply changes immediately (true for dev, false for prod to avoid downtime)"
+  type        = bool
+  default     = true
+}
+
+variable "cloudwatch_logs_exports" {
+  description = "List of log types to export to CloudWatch"
+  type        = list(string)
+  default     = ["error", "slowquery", "general"]
+}
+
 variable "tags" {
   description = "Tags to apply to all resources"
   type        = map(string)

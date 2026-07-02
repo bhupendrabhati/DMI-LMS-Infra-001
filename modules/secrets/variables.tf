@@ -20,6 +20,17 @@ variable "environment" {
   }
 }
 
+variable "admin_email" {
+  description = "Email address for the Moodle admin account"
+  type        = string
+  default     = "admin@dmi.example.com"
+
+  validation {
+    condition     = can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", var.admin_email))
+    error_message = "Admin email must be a valid email address."
+  }
+}
+
 variable "tags" {
   description = "Tags to apply to all resources"
   type        = map(string)

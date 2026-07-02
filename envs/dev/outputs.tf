@@ -8,6 +8,7 @@ output "ec2_instance_id" {
 output "ec2_public_ip" {
   description = "EC2 instance public IP address"
   value       = module.compute.public_ip
+  sensitive   = true
 }
 
 output "ec2_public_dns" {
@@ -22,7 +23,7 @@ output "ec2_private_ip" {
 
 output "ssh_command" {
   description = "SSH command to connect to EC2 instance"
-  value       = "ssh -i /path/to/your/key.pem ubuntu@${module.compute.public_ip}"
+  value       = "ssh -i ${var.private_key_path} ubuntu@${module.compute.public_ip}"
 }
 
 output "moodle_url" {
@@ -41,13 +42,15 @@ output "db_port" {
 }
 
 output "db_secret_arn" {
-  description = "ARN of the database secret in Secrets Manager"
-  value       = module.secrets.db_secret_arn
+  description = "ARN of the Aurora-managed database secret in Secrets Manager"
+  value       = module.database.master_user_secret_arn
+  sensitive   = true
 }
 
 output "admin_secret_arn" {
   description = "ARN of the admin secret in Secrets Manager"
   value       = module.secrets.admin_secret_arn
+  sensitive   = true
 }
 
 output "vpc_id" {
@@ -73,11 +76,13 @@ output "db_security_group_id" {
 output "iam_role_arn" {
   description = "IAM role ARN for EC2 instance"
   value       = module.iam.role_arn
+  sensitive   = true
 }
 
 output "instance_profile_name" {
   description = "IAM instance profile name"
   value       = module.iam.instance_profile_name
+  sensitive   = true
 }
 
 output "cloudwatch_log_group" {

@@ -39,3 +39,14 @@ output "subnet_group_name" {
   description = "DB subnet group name"
   value       = aws_db_subnet_group.main.name
 }
+
+# Output the ARN of the Aurora-managed secret (from manage_master_user_password = true)
+output "master_user_secret_arn" {
+  description = "ARN of the Aurora-managed secret containing database credentials (requires manage_master_user_password = true)"
+  value       = try(aws_rds_cluster.main.master_user_secret[0].secret_arn, null)
+}
+
+output "master_user_secret_version" {
+  description = "Version ID of the Aurora-managed secret"
+  value       = try(aws_rds_cluster.main.master_user_secret[0].secret_status, null)
+}

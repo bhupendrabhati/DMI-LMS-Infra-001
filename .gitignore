@@ -25,3 +25,6 @@ Thumbs.db
 
 Extra.md
 CLAUDE.md
+
+.terraform.lock.hcl
+review-report/*

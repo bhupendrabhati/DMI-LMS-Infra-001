@@ -10,6 +10,11 @@ variable "name_prefix" {
   }
 }
 
+variable "region" {
+  description = "AWS region for the S3 Gateway VPC Endpoint"
+  type        = string
+}
+
 variable "vpc_cidr" {
   description = "CIDR block for VPC"
   type        = string
@@ -31,12 +36,32 @@ variable "subnet_cidr" {
 }
 
 variable "availability_zone" {
-  description = "Availability zone for subnet"
+  description = "Availability zone for the public subnet"
   type        = string
 
   validation {
     condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9][a-z]$", var.availability_zone))
     error_message = "Availability zone must be in format: region-letter."
+  }
+}
+
+variable "secondary_availability_zone" {
+  description = "Availability zone for the private subnet (must differ from primary)"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9][a-z]$", var.secondary_availability_zone))
+    error_message = "Availability zone must be in format: region-letter."
+  }
+}
+
+variable "private_subnet_cidr" {
+  description = "CIDR block for the private subnet"
+  type        = string
+
+  validation {
+    condition     = can(cidrhost(var.private_subnet_cidr, 0))
+    error_message = "Private subnet CIDR must be a valid IPv4 CIDR block."
   }
 }
 

@@ -49,16 +49,23 @@ resource "aws_iam_role_policy" "ec2_policy" {
         ]
       },
       {
-        Sid    = "CloudWatchLogsAccess"
+        Sid    = "CloudWatchLogsManagement"
         Effect = "Allow"
         Action = [
           "logs:CreateLogGroup",
-          "logs:CreateLogStream",
-          "logs:PutLogEvents",
-          "logs:DescribeLogGroups",
-          "logs:DescribeLogStreams"
+          "logs:DescribeLogGroups"
         ]
         Resource = "arn:aws:logs:*:*:*"
+      },
+      {
+        Sid    = "CloudWatchLogsWrite"
+        Effect = "Allow"
+        Action = [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents",
+          "logs:DescribeLogStreams"
+        ]
+        Resource = "arn:aws:logs:*:*:log-group:/aws/ec2/${var.name_prefix}:*"
       },
       {
         Sid    = "SSMAccess"
@@ -68,7 +75,7 @@ resource "aws_iam_role_policy" "ec2_policy" {
           "ssm:GetParameters",
           "ssm:GetParametersByPath"
         ]
-        Resource = "arn:aws:ssm:*:*:parameter/*"
+        Resource = "arn:aws:ssm:*:*:parameter/${var.name_prefix}/*"
       },
       {
         Sid    = "EC2MetadataAccess"
@@ -77,6 +84,9 @@ resource "aws_iam_role_policy" "ec2_policy" {
           "ec2:DescribeInstances"
         ]
         Resource = "*"
+        # Needed for: retrieving instance metadata (e.g. public IP from within the instance
+        # via aws ec2 describe-instances), and for IMDSv2 fallback scenarios.
+        # Scoped to * because DescribeInstances does not support resource-level ARNs.
       }
     ]
   })

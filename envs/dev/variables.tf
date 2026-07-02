@@ -43,6 +43,12 @@ variable "key_name" {
   }
 }
 
+variable "private_key_path" {
+  description = "Local filesystem path to the SSH private key (.pem) file"
+  type        = string
+  default     = "~/.ssh/dmi-lms-dev-key.pem"
+}
+
 variable "vpc_cidr" {
   description = "CIDR block for VPC"
   type        = string
@@ -66,13 +72,35 @@ variable "subnet_cidr" {
 }
 
 variable "availability_zone" {
-  description = "Availability zone for resources"
+  description = "Availability zone for public subnet"
   type        = string
   default     = "eu-north-1a"
 
   validation {
     condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9][a-z]$", var.availability_zone))
     error_message = "Availability zone must be in format: region-letter (e.g., eu-north-1a)."
+  }
+}
+
+variable "secondary_availability_zone" {
+  description = "Availability zone for private subnet (must differ from primary)"
+  type        = string
+  default     = "eu-north-1b"
+
+  validation {
+    condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9][a-z]$", var.secondary_availability_zone))
+    error_message = "Availability zone must be in format: region-letter (e.g., eu-north-1b)."
+  }
+}
+
+variable "private_subnet_cidr" {
+  description = "CIDR block for private subnet"
+  type        = string
+  default     = "10.0.2.0/24"
+
+  validation {
+    condition     = can(cidrhost(var.private_subnet_cidr, 0))
+    error_message = "Private subnet CIDR must be a valid IPv4 CIDR block."
   }
 }
 
@@ -146,6 +174,28 @@ variable "enable_deletion_protection" {
   description = "Enable deletion protection for Aurora cluster"
   type        = bool
   default     = false
+}
+
+variable "db_master_username" {
+  description = "Master username for Aurora cluster (avoid reserved names like 'admin')"
+  type        = string
+  default     = "dmi_admin"
+
+  validation {
+    condition     = length(var.db_master_username) > 0
+    error_message = "Database master username is required."
+  }
+}
+
+variable "admin_email" {
+  description = "Email address for Moodle admin account"
+  type        = string
+  default     = "admin@dmi.example.com"
+
+  validation {
+    condition     = can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", var.admin_email))
+    error_message = "Admin email must be a valid email address."
+  }
 }
 
 variable "allowed_ssh_cidrs" {

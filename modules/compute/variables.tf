@@ -10,6 +10,11 @@ variable "name_prefix" {
   }
 }
 
+variable "aws_region" {
+  description = "AWS region for resources"
+  type        = string
+}
+
 variable "subnet_id" {
   description = "Subnet ID for EC2 instance"
   type        = string
@@ -79,6 +84,17 @@ variable "db_endpoint" {
   validation {
     condition     = length(var.db_endpoint) > 0
     error_message = "Database endpoint is required."
+  }
+}
+
+variable "db_port" {
+  description = "Database port for user data script"
+  type        = string
+  default     = "3306"
+
+  validation {
+    condition     = can(tonumber(var.db_port))
+    error_message = "Database port must be a numeric value."
   }
 }
 
