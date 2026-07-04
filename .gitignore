@@ -28,3 +28,5 @@ CLAUDE.md
 
 .terraform.lock.hcl
 review-report/*
+
+*.pem

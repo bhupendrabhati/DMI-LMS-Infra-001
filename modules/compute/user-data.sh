@@ -57,16 +57,24 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
     php8.3-soap \
     php8.3-zip \
     php8.3-mbstring \
-    php8.3-tokenizer \
-    php8.3-json \
     libapache2-mod-php8.3
 
 # Install AWS CLI
 echo "Installing AWS CLI..."
-curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "awscliv2.zip"
-unzip awscliv2.zip
-./aws/install
-rm -rf aws awscliv2.zip
+#curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "awscliv2.zip"
+#unzip awscliv2.zip
+#./aws/install
+#rm -rf aws awscliv2.zip
+
+if ! command -v aws >/dev/null 2>&1; then
+    curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o awscliv2.zip
+    unzip awscliv2.zip
+    ./aws/install
+    rm -rf aws awscliv2.zip
+else
+    echo "AWS CLI already installed. Skipping."
+fi
+
 
 # Enable Apache modules
 echo "Enabling Apache modules..."
@@ -96,7 +104,7 @@ chmod -R 750 "/var/www/${DATA_DIRECTORY}"
 
 # Configure Apache Virtual Host
 echo "Configuring Apache virtual host..."
-cat > "/etc/apache2/sites-available/${MOODLE_DIRECTORY}.conf" << 'APACHEEOF'
+cat > "/etc/apache2/sites-available/${MOODLE_DIRECTORY}.conf" <<APACHEEOF
 <VirtualHost *:80>
     ServerAdmin webmaster@localhost
     DocumentRoot /var/www/html/${MOODLE_DIRECTORY}

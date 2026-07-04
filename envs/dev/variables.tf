@@ -109,8 +109,12 @@ variable "instance_type" {
   type        = string
   default     = "t4g.small"
 
+  //validation {
+  //  condition     = can(regex("^t[0-9]+\\.[a-z]+$", var.instance_type))
+  //  error_message = "Instance type must be a valid AWS instance type."
+  //}
   validation {
-    condition     = can(regex("^t[0-9]+\\.[a-z]+$", var.instance_type))
+    condition     = can(regex("^t[0-9]+[a-z]*\\.[a-z]+$", var.instance_type))
     error_message = "Instance type must be a valid AWS instance type."
   }
 }
